@@ -98,22 +98,6 @@ The precipitation data includes the following columns:
 - `DescripcionSensor`: Sensor description
 - `UnidadMedida`: Unit of measurement
 
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add data files to DVC if needed
-5. Submit a pull request
-
-## License
-
-[Specify your license here]
-
-## Contact
-
-[Add contact information]
-
 ## Acknowledgments
 
 - Data provided by Colombian meteorological services
