@@ -10,6 +10,9 @@ COPY frontend/package*.json ./
 # Install dependencies
 RUN npm ci --only=production
 
+# Install vite
+RUN npm install vite
+
 # Copy source code
 COPY frontend .
 
