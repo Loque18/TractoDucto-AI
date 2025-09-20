@@ -1,35 +1,31 @@
-# Use Node.js official image
-FROM node:18-alpine
-
-# Set working directory
+# Build stage
+FROM node:18-alpine AS builder
 WORKDIR /app
 
-# Copy package files
+# Copy package files and install dependencies
 COPY frontend/package*.json ./
+RUN npm install
 
-# Install dependencies
-RUN npm ci --only=production
-
-# Install vite
-RUN npm install vite
-
-# Copy source code
-COPY frontend .
-
-# Build the application
+# Copy source and build
+COPY frontend/ .
 RUN npm run build
 
-# Use nginx to serve the built files
-FROM nginx:alpine
+# Production stage
+FROM node:18-alpine
+WORKDIR /app
 
-# Copy built files from previous stage
-COPY --from=0 /app/dist /usr/share/nginx/html
+# Install production dependencies
+COPY frontend/package*.json ./
+RUN npm install --only=production && npm cache clean --force
 
-# Copy custom nginx config if needed (optional)
-# COPY nginx.conf /etc/nginx/nginx.conf
+# Copy built app and server file
+COPY --from=builder /app/dist ./dist
+COPY frontend/index.js ./
 
-# Expose port 80
-EXPOSE 80
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nextjs -u 1001
+USER nextjs
 
-# Start nginx
-CMD ["nginx", "-g", "daemon off;"]
+EXPOSE 8080
+CMD ["node", "index.js"]
