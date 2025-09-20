@@ -20,7 +20,7 @@ RUN npm install --only=production && npm cache clean --force
 
 # Copy built app and server file
 COPY --from=builder /app/dist ./dist
-COPY frontend/index.js ./
+COPY frontend/src ./src
 
 # Create non-root user
 RUN addgroup -g 1001 -S nodejs && \
@@ -28,4 +28,4 @@ RUN addgroup -g 1001 -S nodejs && \
 USER nextjs
 
 EXPOSE 8080
-CMD ["node", "index.js"]
+CMD ["node", "src/server.js"]
