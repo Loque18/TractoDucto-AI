@@ -1,15 +1,15 @@
 // --- Main Application Script ---
 // Import all modules
-import { loadGoogleMaps, displaySegments } from './js/maps.js';
+import { loadGoogleMaps, displayPoints } from './js/maps.js';
 import { loadDescriptiveData, loadPredictiveData, loadPointDescriptiveData } from './js/api.js';
 import { drawMetricChart } from './js/charts.js';
-import { 
-    determineModeFromDate, 
-    setMode, 
-    showSegmentInfo, 
-    clearSegmentInfo, 
-    showSegmentAnalytics, 
-    hideSegmentAnalytics 
+import {
+    determineModeFromDate,
+    setMode,
+    showPointInfo,
+    clearPointInfo,
+    showPointAnalytics,
+    hidePointAnalytics
 } from './js/ui.js';
 
 // --- Global State ---
@@ -27,65 +27,65 @@ flatpickr("#fecha-picker", {
         
         setMode(detectedMode);
         currentMode = detectedMode;
-        loadSegmentData();
+        loadPointData();
     }
 });
 
 // --- Main Data Loading Function ---
-async function loadSegmentData() {
+async function loadPointData() {
     try {
         const selectedDate = document.getElementById("fecha-picker").value;
         console.log(`Loading ${currentMode} data for date: ${selectedDate}`);
         
-        // Clear segment info when loading new data
-        clearSegmentInfo();
-        hideSegmentAnalytics();
+        // Clear point info when loading new data
+        clearPointInfo();
+        hidePointAnalytics();
         
         // Route to appropriate mode handler
-        let segmentData;
+        let pointData;
         if (currentMode === 'descriptive') {
-            segmentData = await loadDescriptiveData(selectedDate);
+            pointData = await loadDescriptiveData(selectedDate);
         } else {
-            segmentData = await loadPredictiveData(selectedDate);
+            pointData = await loadPredictiveData(selectedDate);
         }
-        
-        // Display segments on map with click handler
-        displaySegments(segmentData, onSegmentClick);
+
+        // Display points on map with click handler
+        displayPoints(pointData, onPointClick);
         
     } catch (error) {
-        console.error("Error loading segment data:", error);
+        console.error("Error loading point data:", error);
         alert("Error cargando datos: " + error.message);
     }
 }
 
-// --- Segment Click Handler ---
-async function onSegmentClick(segment) {
+// --- Point Click Handler ---
+async function onPointClick(point) {
     try {
         // Show loading state
-        showSegmentInfo(segment);
-        showSegmentAnalytics(segment);
+        showPointInfo(point);
+        showPointAnalytics(point);
 
         // Load detailed data for this specific point
         const selectedDate = document.getElementById("fecha-picker").value;
-        const pointData = await loadPointDescriptiveData(segment.segment_id, selectedDate);
+        const detailedPointData = await loadPointDescriptiveData(point.point_id, selectedDate);
 
         // Update UI with real point data (7-day time series)
         // Show the first day's data in the info panel
-        const currentDayData = pointData[0] || segment;
-        showSegmentInfo(currentDayData);
-        showSegmentAnalytics(currentDayData, pointData); // Pass full time series
+        const currentDayData = detailedPointData[0] || point;
+        showPointInfo(currentDayData);
+        showPointAnalytics(currentDayData, detailedPointData); // Pass full time series
 
         // Draw chart with time series data
-        drawMetricChart(currentDayData, 'rainfall_daily_mm', 'mm', pointData);
+        drawMetricChart(currentDayData, 'rainfall_daily_mm', 'mm', detailedPointData);
 
-        console.log("Point data loaded:", pointData);
+        console.log("Point data loaded:", detailedPointData);
 
     } catch (error) {
         console.error("Error loading point details:", error);
-        // Fallback to showing segment data
-        showSegmentInfo(segment);
-        showSegmentAnalytics(segment);
-        drawMetricChart(segment, 'rainfall_daily_mm', 'mm');
+        // Fallback to showing point data
+        showPointInfo(point);
+        showPointAnalytics(point);
+        drawMetricChart(point, 'rainfall_daily_mm', 'mm');
     }
 }
 
@@ -94,11 +94,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize Google Maps
     loadGoogleMaps();
     
-    // Hide analytics section initially - only show when segment is selected
-    hideSegmentAnalytics();
+    // Hide analytics section initially - only show when point is selected
+    hidePointAnalytics();
     
-    // Set up callback to load segments when map is ready
+    // Set up callback to load points when map is ready
     window.onMapReady = () => {
-        loadSegmentData();
+        loadPointData();
     };
 });

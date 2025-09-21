@@ -1,7 +1,7 @@
 // --- Google Maps Module ---
 
 let map;
-let roadSegments = [];
+let roadPoints = [];
 
 // --- Environment Variables ---
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -41,24 +41,22 @@ export function initMap() {
 // Make initMap globally available for the Google Maps callback
 window.initMap = initMap;
 
-// --- Segment Display ---
-export function displaySegments(segmentData, onSegmentClick) {
+// --- Point Display ---
+export function displayPoints(pointData, onPointClick) {
     // Clear existing markers
-    roadSegments.forEach(segment => {
-        if (segment.marker) {
-            segment.marker.setMap(null);
+    roadPoints.forEach(point => {
+        if (point.marker) {
+            point.marker.setMap(null);
         }
     });
-    roadSegments = [];
+    roadPoints = [];
 
     // Create new markers (chinchetas)
-    segmentData.forEach(segment => {
-        const color = getCriticalityColor(segment.target.criticidad);
+    pointData.forEach(point => {
+        const color = getCriticalityColor(point.target.criticidad);
 
-        // Get the coordinates (use first coordinate if it's an array)
-        const position = Array.isArray(segment.coordinates)
-            ? segment.coordinates[0]
-            : segment.coordinates;
+        // Get the coordinates (real API returns single coordinate object)
+        const position = point.coordinates;
 
         // Create custom marker icon
         const markerIcon = {
@@ -75,16 +73,16 @@ export function displaySegments(segmentData, onSegmentClick) {
             position: position,
             map: map,
             icon: markerIcon,
-            title: `${segment.segment_id} - ${segment.target.criticidad || 'N/A'}`
+            title: `${point.point_id} - ${point.target.criticidad || 'N/A'}`
         });
 
         // Add click listener
         marker.addListener("click", () => {
-            onSegmentClick(segment);
+            onPointClick(point);
         });
 
-        roadSegments.push({
-            ...segment,
+        roadPoints.push({
+            ...point,
             marker: marker
         });
     });

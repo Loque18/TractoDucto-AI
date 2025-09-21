@@ -63,17 +63,17 @@ export function setMode(mode) {
     }
 }
 
-// --- Segment Information Display ---
-export function showSegmentInfo(segment) {
+// --- Point Information Display ---
+export function showPointInfo(point) {
     const infoContent = document.querySelector('.info-content');
-    const segmentTitle = document.querySelector('.segment-info h3');
-    const dataType = getDataTypeLabel(segment.date);
-    
-    // Update header to show segment ID on the right
-    segmentTitle.innerHTML = `
+    const pointTitle = document.querySelector('.segment-info h3');
+    const dataType = getDataTypeLabel(point.date);
+
+    // Update header to show point ID on the right
+    pointTitle.innerHTML = `
         <div style="display: flex; align-items: center; gap: 10px;">
-            <span>Información del Segmento</span>
-            <span style="font-size: 12px; font-weight: 500; color: #6b7280; background: #f3f4f6; padding: 4px 8px; border-radius: 4px;">${segment.segment_id}</span>
+            <span>Información del Punto</span>
+            <span style="font-size: 12px; font-weight: 500; color: #6b7280; background: #f3f4f6; padding: 4px 8px; border-radius: 4px;">${point.point_id}</span>
         </div>
     `;
     
@@ -87,71 +87,71 @@ export function showSegmentInfo(segment) {
         <div class="info-item">
             <div class="info-content-item">
                 <span class="info-name">📅 Fecha</span>
-                <span class="info-value">${segment.date}</span>
+                <span class="info-value">${point.date}</span>
             </div>
         </div>
-        <div class="info-item criticality-${getCriticalityClass(segment.target?.criticidad)}">
+        <div class="info-item criticality-${getCriticalityClass(point.target?.criticidad)}">
             <div class="info-content-item">
                 <span class="info-name">⚠️ Criticidad</span>
-                <span class="info-value">${segment.target?.criticidad || 'N/A'}</span>
+                <span class="info-value">${point.target?.criticidad || 'N/A'}</span>
             </div>
         </div>
         <div class="info-item">
             <div class="info-content-item">
                 <span class="info-name">🌧️ Lluvia Diaria</span>
-                <span class="info-value">${segment.variables?.rainfall_daily_mm?.toFixed(1) || 'N/A'} mm</span>
+                <span class="info-value">${point.variables?.rainfall_daily_mm?.toFixed(1) || 'N/A'} mm</span>
             </div>
         </div>
         <div class="info-item">
             <div class="info-content-item">
                 <span class="info-name">📏 Longitud</span>
-                <span class="info-value">${segment.variables?.length_m?.toFixed(1) || 'N/A'} m</span>
+                <span class="info-value">${point.variables?.length_m?.toFixed(1) || 'N/A'} m</span>
             </div>
         </div>
         <div class="info-item">
             <div class="info-content-item">
                 <span class="info-name">🏗️ Subbase</span>
-                <span class="info-value">${segment.variables?.subbase_thickness_cm?.toFixed(1) || 'N/A'} cm</span>
+                <span class="info-value">${point.variables?.subbase_thickness_cm?.toFixed(1) || 'N/A'} cm</span>
             </div>
         </div>
         <div class="info-item">
             <div class="info-content-item">
                 <span class="info-name">🪨 Piedra</span>
-                <span class="info-value">${segment.variables?.stone_thickness_cm?.toFixed(1) || 'N/A'} cm</span>
+                <span class="info-value">${point.variables?.stone_thickness_cm?.toFixed(1) || 'N/A'} cm</span>
             </div>
         </div>
     `;
 }
 
-export function clearSegmentInfo() {
+export function clearPointInfo() {
     const infoContent = document.querySelector('.info-content');
-    const segmentTitle = document.querySelector('.segment-info h3');
-    
+    const pointTitle = document.querySelector('.segment-info h3');
+
     // Reset header to original state
-    segmentTitle.innerHTML = 'Información del Segmento';
-    
-    infoContent.innerHTML = '<p>Selecciona un segmento en el mapa para ver su información</p>';
+    pointTitle.innerHTML = 'Información del Punto';
+
+    infoContent.innerHTML = '<p>Selecciona un punto en el mapa para ver su información</p>';
 }
 
-// --- Segment Analytics ---
-export function showSegmentAnalytics(segment, timeSeriesData = null) {
+// --- Point Analytics ---
+export function showPointAnalytics(point, timeSeriesData = null) {
     const analyticsSection = document.querySelector('.analytics-section');
     analyticsSection.style.display = 'flex';
 
-    // Update metrics panel with segment data
-    updateMetricsPanel(segment, timeSeriesData);
+    // Update metrics panel with point data
+    updateMetricsPanel(point, timeSeriesData);
 }
 
-export function hideSegmentAnalytics() {
+export function hidePointAnalytics() {
     const analyticsSection = document.querySelector('.analytics-section');
     analyticsSection.style.display = 'none';
 }
 
-function updateMetricsPanel(segment, timeSeriesData = null) {
+function updateMetricsPanel(point, timeSeriesData = null) {
     const metricsList = document.querySelector('.metrics-list');
 
     // Only show metrics that have data
-    const availableMetrics = getAvailableMetrics(segment);
+    const availableMetrics = getAvailableMetrics(point);
 
     metricsList.innerHTML = availableMetrics.map(metric => `
         <li class="metric-item" data-metric="${metric.key}" data-unit="${metric.unit}">
@@ -160,10 +160,10 @@ function updateMetricsPanel(segment, timeSeriesData = null) {
     `).join('');
 
     // Add click listeners to metric items
-    addMetricClickListeners(segment, timeSeriesData);
+    addMetricClickListeners(point, timeSeriesData);
 }
 
-function getAvailableMetrics(segment) {
+function getAvailableMetrics(point) {
     const rainfallMetrics = [
         { key: 'rainfall_daily_mm', name: 'Lluvia Diaria', icon: '🌧️', unit: 'mm' },
         { key: 'rainfall_7d_mm', name: 'Lluvia 7 días', icon: '🌧️', unit: 'mm' },
@@ -173,11 +173,11 @@ function getAvailableMetrics(segment) {
 
     // Filter rainfall metrics that have data
     return rainfallMetrics.filter(metric => {
-        return segment.variables?.[metric.key] != null;
+        return point.variables?.[metric.key] != null;
     });
 }
 
-function addMetricClickListeners(segment, timeSeriesData = null) {
+function addMetricClickListeners(point, timeSeriesData = null) {
     const metricItems = document.querySelectorAll('.metric-item');
 
     metricItems.forEach(item => {
@@ -193,7 +193,7 @@ function addMetricClickListeners(segment, timeSeriesData = null) {
             const unit = item.dataset.unit;
 
             // Draw time-series chart for this metric with real data
-            drawMetricChart(segment, metric, unit, timeSeriesData);
+            drawMetricChart(point, metric, unit, timeSeriesData);
         });
     });
 }
