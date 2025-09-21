@@ -4,7 +4,7 @@ from pathlib import Path
 
 class Settings:
     def __init__(self):
-        self.dataset_path = Path("db/dataset_final.csv")
+        self.dataset_path = Path("db/dataset_latest.csv")
         self.coordinate_dataset_path = Path("db/data_set_coordenado.csv")
         self._dataset = None
         self._coordinate_dataset = None

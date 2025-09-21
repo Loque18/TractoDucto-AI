@@ -15,7 +15,6 @@ class CriticidadLevel(str, Enum):
     REPARADO = "REPARADO"
 
 
-
 @router.get("/descriptive")
 def get_points_overview(date: str):
     """Get overview of all points with coordinates and criticidad for a specific date."""
@@ -27,8 +26,7 @@ def get_points_overview(date: str):
 
         if date_data.empty:
             raise HTTPException(
-                status_code=404,
-                detail=f"No data found for date {date}"
+                status_code=404, detail=f"No data found for date {date}"
             )
 
         points_overview = {}
@@ -44,11 +42,13 @@ def get_points_overview(date: str):
             coordinates = _get_coordinates(point_id)
 
             # Get criticidad and map to enum
-            criticidad_enum = _map_criticidad_to_enum(point_data.get("criticidad", None))
+            criticidad_enum = _map_criticidad_to_enum(
+                point_data.get("criticidad", None)
+            )
 
             points_overview[point_id] = {
                 "coordinates": coordinates,
-                "criticidad": criticidad_enum
+                "criticidad": criticidad_enum,
             }
 
         return points_overview
@@ -56,7 +56,9 @@ def get_points_overview(date: str):
     except Exception as e:
         if isinstance(e, HTTPException):
             raise e
-        raise HTTPException(status_code=500, detail=f"Error processing overview data: {str(e)}")
+        raise HTTPException(
+            status_code=500, detail=f"Error processing overview data: {str(e)}"
+        )
 
 
 @router.get("/{point_id}/descriptive")
@@ -64,7 +66,9 @@ def get_point_descriptive(point_id: str, date: str):
     try:
         # Generate 7-day date range starting from input date
         start_date = datetime.strptime(date, "%Y-%m-%d")
-        date_range = [(start_date + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
+        date_range = [
+            (start_date + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)
+        ]
 
         # Get coordinates for the point (same for all days)
         coordinates = _get_coordinates(point_id)
@@ -85,9 +89,7 @@ def get_point_descriptive(point_id: str, date: str):
                     "date": current_date,
                     "coordinates": coordinates if coordinates else None,
                     "variables": variables,
-                    "target": {
-                        "criticidad": criticidad_enum
-                    },
+                    "target": {"criticidad": criticidad_enum},
                 }
 
             except HTTPException:
@@ -109,6 +111,7 @@ def get_point_descriptive(point_id: str, date: str):
             raise e
         raise HTTPException(status_code=500, detail=f"Error processing data: {str(e)}")
 
+
 def _map_criticidad_to_enum(criticidad_value: str) -> CriticidadLevel | None:
     criticidad_mapping = {
         "Alta": CriticidadLevel.ALTA,
@@ -123,13 +126,13 @@ def _map_criticidad_to_enum(criticidad_value: str) -> CriticidadLevel | None:
 def _context_variables_from_row(row):
     """Extract context variables from a data row."""
     field_mappings = {
-        'longitud': 'length_m',
-        'subbase': 'subbase_thickness_cm',
-        'piedra': 'stone_thickness_cm',
-        'lluvia_dia': 'rainfall_daily_mm',
-        'lluvia_7d': 'rainfall_7d_mm',
-        'lluvia_15d': 'rainfall_15d_mm',
-        'lluvia_30d': 'rainfall_30d_mm'
+        "longitud": "length_m",
+        "subbase": "subbase_thickness_cm",
+        "piedra": "stone_thickness_cm",
+        "lluvia_dia": "rainfall_daily_mm",
+        "lluvia_7d": "rainfall_7d_mm",
+        "lluvia_15d": "rainfall_15d_mm",
+        "lluvia_30d": "rainfall_30d_mm",
     }
 
     context_vars = {}
@@ -141,7 +144,7 @@ def _context_variables_from_row(row):
 
 def _safe_float_conversion(value):
     """Safely convert a value to float, handling None, empty strings, and invalid float values."""
-    if value is None or value == '':
+    if value is None or value == "":
         return None
 
     try:
@@ -169,14 +172,14 @@ def _get_point_data(point_id: str, date: str):
 def _get_coordinates(point_id: str):
     """Get coordinates for a specific point from coordinate dataset."""
     coord_df = settings.coordinate_dataset
-    coord_row = coord_df[coord_df['abscisa'] == point_id]
+    coord_row = coord_df[coord_df["abscisa"] == point_id]
 
     if coord_row.empty:
         return None
 
     row = coord_row.iloc[0]
-    lat = row.get('Y', None)
-    lng = row.get('X', None)
+    lat = row.get("Y", None)
+    lng = row.get("X", None)
 
     # Check for non-JSON-compliant float values
     if lat is not None and (math.isnan(lat) or math.isinf(lat)):
