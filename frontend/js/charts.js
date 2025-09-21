@@ -120,9 +120,9 @@ export function drawMetricChart(segment, metric, unit, timeSeriesData = null) {
         labels: chartData.dates,
         metric: metric,
         unit: unit,
-        segmentId: segment.segment_id,
+        segmentId: segment.point_id,
         chartType: 'line',
-        title: `${getMetricConfig(metric).name} - Segmento ${segment.segment_id} (7 días)`
+        title: `${getMetricConfig(metric).name} - Segmento ${segment.point_id} (7 días)`
     });
 }
 
