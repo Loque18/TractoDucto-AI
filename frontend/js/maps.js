@@ -43,35 +43,49 @@ window.initMap = initMap;
 
 // --- Segment Display ---
 export function displaySegments(segmentData, onSegmentClick) {
-    // Clear existing segments
+    // Clear existing markers
     roadSegments.forEach(segment => {
-        if (segment.polyline) {
-            segment.polyline.setMap(null);
+        if (segment.marker) {
+            segment.marker.setMap(null);
         }
     });
     roadSegments = [];
 
-    // Create new segments
+    // Create new markers (chinchetas)
     segmentData.forEach(segment => {
         const color = getCriticalityColor(segment.target.criticidad);
-        
-        const polyline = new google.maps.Polyline({
-            path: segment.coordinates,
-            geodesic: true,
-            strokeColor: color,
-            strokeOpacity: 1.0,
-            strokeWeight: 8,
-            map: map
+
+        // Get the coordinates (use first coordinate if it's an array)
+        const position = Array.isArray(segment.coordinates)
+            ? segment.coordinates[0]
+            : segment.coordinates;
+
+        // Create custom marker icon
+        const markerIcon = {
+            path: google.maps.SymbolPath.BACKWARD_CLOSED_ARROW,
+            scale: 8,
+            fillColor: color,
+            fillOpacity: 1,
+            strokeColor: '#ffffff',
+            strokeWeight: 2,
+            rotation: 180  // Point downward like a pin
+        };
+
+        const marker = new google.maps.Marker({
+            position: position,
+            map: map,
+            icon: markerIcon,
+            title: `${segment.segment_id} - ${segment.target.criticidad || 'N/A'}`
         });
 
         // Add click listener
-        polyline.addListener("click", () => {
+        marker.addListener("click", () => {
             onSegmentClick(segment);
         });
 
         roadSegments.push({
             ...segment,
-            polyline: polyline
+            marker: marker
         });
     });
 }

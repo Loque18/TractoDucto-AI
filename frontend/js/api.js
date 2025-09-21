@@ -2,12 +2,42 @@
 
 const SEGMENT_API_ENDPOINT = import.meta.env.VITE_SEGMENT_API_ENDPOINT;
 
+// --- Utility Functions ---
+function convertDateToApiFormat(dateString) {
+    // Convert from "d/m/Y" (e.g., "15/01/2024") to "yyyy-mm-dd" (e.g., "2024-01-15")
+    if (dateString.includes('/')) {
+        const [day, month, year] = dateString.split('/');
+        return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    }
+    return dateString; // Already in correct format
+}
+
 // --- API Integration ---
 export async function loadDescriptiveData(selectedDate) {
     console.log("Loading descriptive (current) road conditions");
 
-    // For now, using mock descriptive data for overview
-    return generateDescriptiveData(selectedDate);
+    try {
+        // Convert date format from d/m/Y to yyyy-mm-dd
+        const apiDate = convertDateToApiFormat(selectedDate);
+        const apiUrl = `${SEGMENT_API_ENDPOINT}/points/descriptive?date=${apiDate}`;
+
+        console.log(`API URL: ${apiUrl}`);
+        const response = await fetch(apiUrl);
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const overviewData = await response.json();
+
+        // Transform overview response to frontend format
+        return transformOverviewToSegments(overviewData, selectedDate);
+
+    } catch (error) {
+        console.error("Error loading overview data:", error);
+        // Fallback to mock data if API fails
+        return generateDescriptiveData(selectedDate);
+    }
 }
 
 // New function to load data for a specific point
@@ -15,7 +45,9 @@ export async function loadPointDescriptiveData(pointId, selectedDate) {
     console.log(`Loading descriptive data for point ${pointId} on ${selectedDate}`);
 
     try {
-        const apiUrl = `${SEGMENT_API_ENDPOINT}/points/${pointId}/descriptive?date=${selectedDate}`;
+        // Convert date format from d/m/Y to yyyy-mm-dd
+        const apiDate = convertDateToApiFormat(selectedDate);
+        const apiUrl = `${SEGMENT_API_ENDPOINT}/points/${pointId}/descriptive?date=${apiDate}`;
         const response = await fetch(apiUrl);
 
         if (!response.ok) {
@@ -70,6 +102,42 @@ function generateMockPointData(pointId, selectedDate) {
         });
     }
 
+    return segments;
+}
+
+// Transform overview response to frontend segment format
+function transformOverviewToSegments(overviewData, selectedDate) {
+    console.log("Transforming overview data to segments format");
+
+    const segments = [];
+
+    // Convert overview object to array of segments
+    for (const [pointId, pointData] of Object.entries(overviewData)) {
+        if (pointData.coordinates) {
+            const segment = {
+                segment_id: pointId,
+                date: selectedDate,
+                coordinates: [pointData.coordinates, pointData.coordinates], // Frontend expects [start, end] array
+                variables: {
+                    // Add some default values since overview doesn't include detailed variables
+                    rainfall_daily_mm: null,
+                    rainfall_7d_mm: null,
+                    rainfall_15d_mm: null,
+                    rainfall_30d_mm: null,
+                    length_m: null,
+                    subbase_thickness_cm: null,
+                    stone_thickness_cm: null
+                },
+                target: {
+                    criticidad: pointData.criticidad
+                }
+            };
+
+            segments.push(segment);
+        }
+    }
+
+    console.log(`Transformed ${segments.length} points to segments`);
     return segments;
 }
 
