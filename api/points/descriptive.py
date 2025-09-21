@@ -85,7 +85,7 @@ def get_point_descriptive(point_id: str, date: str):
                 criticidad_enum = _map_criticidad_to_enum(row.get("criticidad", None))
 
                 segment = {
-                    "segment_id": point_id,
+                    "point_id": point_id,
                     "date": current_date,
                     "coordinates": coordinates if coordinates else None,
                     "variables": variables,
@@ -95,7 +95,7 @@ def get_point_descriptive(point_id: str, date: str):
             except HTTPException:
                 # No data for this date, create segment with null values
                 segment = {
-                    "segment_id": point_id,
+                    "point_id": point_id,
                     "date": current_date,
                     "coordinates": [coordinates, coordinates] if coordinates else None,
                     "variables": None,
