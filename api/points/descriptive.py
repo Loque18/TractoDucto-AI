@@ -16,6 +16,49 @@ class CriticidadLevel(str, Enum):
 
 
 
+@router.get("/descriptive")
+def get_points_overview(date: str):
+    """Get overview of all points with coordinates and criticidad for a specific date."""
+    try:
+        df = settings.dataset
+
+        # Get data for the specified date
+        date_data = df[df["fecha"] == date]
+
+        if date_data.empty:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No data found for date {date}"
+            )
+
+        points_overview = {}
+
+        # Get unique point IDs for this date
+        unique_points = date_data["abscisa"].unique()
+
+        for point_id in unique_points:
+            # Get point data for this date
+            point_data = date_data[date_data["abscisa"] == point_id].iloc[0]
+
+            # Get coordinates for this point
+            coordinates = _get_coordinates(point_id)
+
+            # Get criticidad and map to enum
+            criticidad_enum = _map_criticidad_to_enum(point_data.get("criticidad", None))
+
+            points_overview[point_id] = {
+                "coordinates": coordinates,
+                "criticidad": criticidad_enum
+            }
+
+        return points_overview
+
+    except Exception as e:
+        if isinstance(e, HTTPException):
+            raise e
+        raise HTTPException(status_code=500, detail=f"Error processing overview data: {str(e)}")
+
+
 @router.get("/{point_id}/descriptive")
 def get_point_descriptive(point_id: str, date: str):
     try:
