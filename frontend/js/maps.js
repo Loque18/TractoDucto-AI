@@ -77,10 +77,19 @@ export function displaySegments(segmentData, onSegmentClick) {
 }
 
 function getCriticalityColor(criticality) {
+    if (!criticality) return '#6b7280'; // Gray for null/undefined
+
+    const upper = criticality.toUpperCase();
     const colors = {
-        'alta': '#dc2626',    // Red
-        'media': '#f59e0b',   // Orange  
-        'baja': '#16a34a'     // Green
+        'ALTA': '#dc2626',     // Red
+        'MEDIA': '#f59e0b',    // Orange
+        'BAJA': '#16a34a',     // Green
+        'NULA': '#6b7280',     // Gray
+        'REPARADO': '#06b6d4', // Cyan
+        // Legacy support
+        'alta': '#dc2626',
+        'media': '#f59e0b',
+        'baja': '#16a34a'
     };
-    return colors[criticality] || '#000000';
+    return colors[upper] || colors[criticality] || '#6b7280';
 }

@@ -1,7 +1,7 @@
 // --- Main Application Script ---
 // Import all modules
 import { loadGoogleMaps, displaySegments } from './js/maps.js';
-import { loadDescriptiveData, loadPredictiveData } from './js/api.js';
+import { loadDescriptiveData, loadPredictiveData, loadPointDescriptiveData } from './js/api.js';
 import { drawMetricChart } from './js/charts.js';
 import { 
     determineModeFromDate, 
@@ -59,15 +59,34 @@ async function loadSegmentData() {
 }
 
 // --- Segment Click Handler ---
-function onSegmentClick(segment) {
-    // Show segment information in side panel
-    showSegmentInfo(segment);
-    
-    // Show analytics section with segment data
-    showSegmentAnalytics(segment);
-    
-    // Draw default rain chart
-    drawMetricChart(segment, 'rain', 'mm');
+async function onSegmentClick(segment) {
+    try {
+        // Show loading state
+        showSegmentInfo(segment);
+        showSegmentAnalytics(segment);
+
+        // Load detailed data for this specific point
+        const selectedDate = document.getElementById("fecha-picker").value;
+        const pointData = await loadPointDescriptiveData(segment.segment_id, selectedDate);
+
+        // Update UI with real point data (7-day time series)
+        // Show the first day's data in the info panel
+        const currentDayData = pointData[0] || segment;
+        showSegmentInfo(currentDayData);
+        showSegmentAnalytics(currentDayData, pointData); // Pass full time series
+
+        // Draw chart with time series data
+        drawMetricChart(currentDayData, 'rainfall_daily_mm', 'mm', pointData);
+
+        console.log("Point data loaded:", pointData);
+
+    } catch (error) {
+        console.error("Error loading point details:", error);
+        // Fallback to showing segment data
+        showSegmentInfo(segment);
+        showSegmentAnalytics(segment);
+        drawMetricChart(segment, 'rainfall_daily_mm', 'mm');
+    }
 }
 
 // --- Initialize Application ---

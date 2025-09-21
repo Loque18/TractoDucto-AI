@@ -104,10 +104,17 @@ export function drawChart(chartData) {
 }
 
 // --- Metric Chart Function ---
-export function drawMetricChart(segment, metric, unit, apiData = null) {
-    // Use API data if provided, otherwise generate mock data
-    const chartData = apiData || generateMockTimeSeriesData(segment, metric);
-    
+export function drawMetricChart(segment, metric, unit, timeSeriesData = null) {
+    let chartData;
+
+    if (timeSeriesData && Array.isArray(timeSeriesData)) {
+        // Use real API time series data (7-day array)
+        chartData = extractTimeSeriesData(timeSeriesData, metric);
+    } else {
+        // Fallback to mock data generation
+        chartData = generateMockTimeSeriesData(segment, metric);
+    }
+
     drawChart({
         data: chartData.values,
         labels: chartData.dates,
@@ -119,13 +126,58 @@ export function drawMetricChart(segment, metric, unit, apiData = null) {
     });
 }
 
+// Extract time series data from API response array
+function extractTimeSeriesData(timeSeriesArray, metric) {
+    const dates = [];
+    const values = [];
+
+    timeSeriesArray.forEach(dayData => {
+        // Format date for display
+        const date = new Date(dayData.date);
+        dates.push(date.toLocaleDateString('es', { month: '2-digit', day: '2-digit' }));
+
+        // Extract metric value
+        let value = null;
+        if (metric === 'criticality') {
+            // Convert criticality to numeric
+            const criticidad = dayData.target?.criticidad;
+            if (criticidad) {
+                const upper = criticidad.toUpperCase();
+                switch (upper) {
+                    case 'ALTA': value = 3; break;
+                    case 'MEDIA': value = 2; break;
+                    case 'BAJA': value = 1; break;
+                    case 'NULA': value = 0; break;
+                    case 'REPARADO': value = 0; break;
+                    default: value = 1; break;
+                }
+            }
+        } else {
+            // Get metric from variables
+            value = dayData.variables?.[metric] || 0;
+        }
+
+        values.push(value);
+    });
+
+    return { dates, values };
+}
+
 // --- Metric Configuration ---
 function getMetricConfig(metric) {
     const configs = {
+        rainfall_daily_mm: { name: 'Lluvia Diaria', color: '#3b82f6' },
+        rainfall_7d_mm: { name: 'Lluvia 7 días', color: '#1d4ed8' },
+        rainfall_15d_mm: { name: 'Lluvia 15 días', color: '#1e40af' },
+        rainfall_30d_mm: { name: 'Lluvia 30 días', color: '#1e3a8a' },
+        length_m: { name: 'Longitud', color: '#059669' },
+        subbase_thickness_cm: { name: 'Espesor Subbase', color: '#7c3aed' },
+        stone_thickness_cm: { name: 'Espesor Piedra', color: '#dc2626' },
+        criticality: { name: 'Criticidad', color: '#f59e0b' },
+        // Legacy support
         rain: { name: 'Lluvia', color: '#3b82f6' },
         temperature: { name: 'Temperatura', color: '#ef4444' },
-        oil_volume: { name: 'Galones Crudo', color: '#8b5cf6' },
-        criticality: { name: 'Criticidad', color: '#f59e0b' }
+        oil_volume: { name: 'Galones Crudo', color: '#8b5cf6' }
     };
     return configs[metric] || { name: 'Métrica', color: '#6b7280' };
 }
@@ -148,19 +200,55 @@ function generateMockTimeSeriesData(segment, metric) {
 }
 
 function generateMetricValue(segment, metric, dayOffset) {
-    const baseValues = {
-        rain: segment.variables.rain_mm,
-        temperature: segment.variables.temperature_c,
-        oil_volume: segment.variables.oil_volume_lt,
-        criticality: segment.target.criticidad === 'alta' ? 3 : segment.target.criticidad === 'media' ? 2 : 1
+    // Get criticality numeric value (handles both old and new format)
+    const getCriticalityValue = (criticidad) => {
+        if (!criticidad) return 1;
+        const upper = criticidad.toUpperCase();
+        switch (upper) {
+            case 'ALTA': return 3;
+            case 'MEDIA': return 2;
+            case 'BAJA': return 1;
+            case 'NULA': return 0;
+            case 'REPARADO': return 0;
+            default: return 1;
+        }
     };
-    
-    const baseValue = baseValues[metric];
+
+    const baseValues = {
+        // New API structure
+        rainfall_daily_mm: segment.variables?.rainfall_daily_mm || 10,
+        rainfall_7d_mm: segment.variables?.rainfall_7d_mm || 50,
+        rainfall_15d_mm: segment.variables?.rainfall_15d_mm || 100,
+        rainfall_30d_mm: segment.variables?.rainfall_30d_mm || 200,
+        length_m: segment.variables?.length_m || 100,
+        subbase_thickness_cm: segment.variables?.subbase_thickness_cm || 20,
+        stone_thickness_cm: segment.variables?.stone_thickness_cm || 15,
+        criticality: getCriticalityValue(segment.target?.criticidad),
+        // Legacy support
+        rain: segment.variables?.rain_mm || segment.variables?.rainfall_daily_mm || 10,
+        temperature: segment.variables?.temperature_c || 28,
+        oil_volume: segment.variables?.oil_volume_lt || 350
+    };
+
+    const baseValue = baseValues[metric] || 0;
     
     let variation = 0;
     switch (metric) {
+        case 'rainfall_daily_mm':
         case 'rain':
             variation = (Math.random() - 0.5) * baseValue * 0.6;
+            break;
+        case 'rainfall_7d_mm':
+        case 'rainfall_15d_mm':
+        case 'rainfall_30d_mm':
+            variation = (Math.random() - 0.5) * baseValue * 0.4; // Less variation for cumulative
+            break;
+        case 'length_m':
+            variation = (Math.random() - 0.5) * baseValue * 0.1; // Small variation for length
+            break;
+        case 'subbase_thickness_cm':
+        case 'stone_thickness_cm':
+            variation = (Math.random() - 0.5) * baseValue * 0.2; // Moderate variation for thickness
             break;
         case 'temperature':
             variation = (Math.random() - 0.5) * 8 + Math.sin(dayOffset * 0.5) * 3;
@@ -174,11 +262,14 @@ function generateMetricValue(segment, metric, dayOffset) {
     }
     
     const newValue = baseValue + variation;
-    
+
+    // Apply bounds based on metric type
     if (metric === 'criticality') {
-        return Math.max(1, Math.min(3, newValue));
-    } else if (metric === 'rain') {
-        return Math.max(0, newValue);
+        return Math.max(0, Math.min(3, newValue));
+    } else if (metric.includes('rainfall') || metric === 'rain') {
+        return Math.max(0, newValue); // Rainfall can't be negative
+    } else if (metric.includes('thickness') || metric === 'length_m') {
+        return Math.max(0, newValue); // Physical measurements can't be negative
     } else {
         return newValue;
     }

@@ -5,17 +5,72 @@ const SEGMENT_API_ENDPOINT = import.meta.env.VITE_SEGMENT_API_ENDPOINT;
 // --- API Integration ---
 export async function loadDescriptiveData(selectedDate) {
     console.log("Loading descriptive (current) road conditions");
-    
-    // API call for descriptive data
-    const apiUrl = `${SEGMENT_API_ENDPOINT}/descriptive?date=${selectedDate}`;
-    
-    // TODO: Replace with actual API call
-    // const response = await fetch(apiUrl);
-    // const data = await response.json();
-    // return data;
-    
-    // For now, using mock descriptive data
+
+    // For now, using mock descriptive data for overview
     return generateDescriptiveData(selectedDate);
+}
+
+// New function to load data for a specific point
+export async function loadPointDescriptiveData(pointId, selectedDate) {
+    console.log(`Loading descriptive data for point ${pointId} on ${selectedDate}`);
+
+    try {
+        const apiUrl = `${SEGMENT_API_ENDPOINT}/points/${pointId}/descriptive?date=${selectedDate}`;
+        const response = await fetch(apiUrl);
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data;
+
+    } catch (error) {
+        console.error("Error loading point data:", error);
+        // Fallback to mock data if API fails
+        return generateMockPointData(pointId, selectedDate);
+    }
+}
+
+// Generate mock data for a single point (7-day time series)
+function generateMockPointData(pointId, selectedDate) {
+    console.log(`Generating mock data for point ${pointId}`);
+
+    const baseSegment = {
+        segment_id: pointId,
+        coordinates: { lat: 3.746525, lng: -71.863551 }, // Single point coordinate
+        variables: {
+            rainfall_daily_mm: 15.2 + Math.random() * 10,
+            rainfall_7d_mm: 65.5 + Math.random() * 20,
+            rainfall_15d_mm: 120.8 + Math.random() * 30,
+            rainfall_30d_mm: 245.3 + Math.random() * 50,
+            length_m: 100 + Math.random() * 50,
+            subbase_thickness_cm: 20 + Math.random() * 10,
+            stone_thickness_cm: 15 + Math.random() * 8
+        },
+        target: {
+            criticidad: ['ALTA', 'MEDIA', 'BAJA'][Math.floor(Math.random() * 3)]
+        }
+    };
+
+    // Generate 7 days of data starting from selectedDate
+    const segments = [];
+    for (let i = 0; i < 7; i++) {
+        const currentDate = new Date(selectedDate);
+        currentDate.setDate(currentDate.getDate() + i);
+
+        segments.push({
+            ...baseSegment,
+            date: currentDate.toISOString().split('T')[0], // YYYY-MM-DD format
+            variables: {
+                ...baseSegment.variables,
+                // Add some daily variation
+                rainfall_daily_mm: Math.max(0, baseSegment.variables.rainfall_daily_mm + (Math.random() - 0.5) * 5)
+            }
+        });
+    }
+
+    return segments;
 }
 
 export async function loadPredictiveData(selectedDate) {

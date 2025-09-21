@@ -1,6 +1,20 @@
 // --- UI Utilities Module ---
 import { drawMetricChart } from './charts.js';
 
+// --- Utility Functions ---
+function getCriticalityClass(criticidad) {
+    if (!criticidad) return 'low';
+    const upper = criticidad.toUpperCase();
+    switch (upper) {
+        case 'ALTA': return 'high';
+        case 'MEDIA': return 'medium';
+        case 'BAJA': return 'low';
+        case 'NULA': return 'low';
+        case 'REPARADO': return 'low';
+        default: return 'low';
+    }
+}
+
 // --- Mode Detection Logic ---
 export function determineModeFromDate(selectedDate) {
     const today = new Date();
@@ -76,16 +90,34 @@ export function showSegmentInfo(segment) {
                 <span class="info-value">${segment.date}</span>
             </div>
         </div>
-        <div class="info-item criticality-${segment.target.criticidad === 'alta' ? 'high' : segment.target.criticidad === 'media' ? 'medium' : 'low'}">
+        <div class="info-item criticality-${getCriticalityClass(segment.target?.criticidad)}">
             <div class="info-content-item">
                 <span class="info-name">⚠️ Criticidad</span>
-                <span class="info-value">${segment.target.criticidad.toUpperCase()}</span>
+                <span class="info-value">${segment.target?.criticidad || 'N/A'}</span>
             </div>
         </div>
         <div class="info-item">
             <div class="info-content-item">
-                <span class="info-name">🌧️ Lluvia</span>
-                <span class="info-value">${segment.variables.rain_mm.toFixed(1)} mm</span>
+                <span class="info-name">🌧️ Lluvia Diaria</span>
+                <span class="info-value">${segment.variables?.rainfall_daily_mm?.toFixed(1) || 'N/A'} mm</span>
+            </div>
+        </div>
+        <div class="info-item">
+            <div class="info-content-item">
+                <span class="info-name">📏 Longitud</span>
+                <span class="info-value">${segment.variables?.length_m?.toFixed(1) || 'N/A'} m</span>
+            </div>
+        </div>
+        <div class="info-item">
+            <div class="info-content-item">
+                <span class="info-name">🏗️ Subbase</span>
+                <span class="info-value">${segment.variables?.subbase_thickness_cm?.toFixed(1) || 'N/A'} cm</span>
+            </div>
+        </div>
+        <div class="info-item">
+            <div class="info-content-item">
+                <span class="info-name">🪨 Piedra</span>
+                <span class="info-value">${segment.variables?.stone_thickness_cm?.toFixed(1) || 'N/A'} cm</span>
             </div>
         </div>
     `;
@@ -102,12 +134,12 @@ export function clearSegmentInfo() {
 }
 
 // --- Segment Analytics ---
-export function showSegmentAnalytics(segment) {
+export function showSegmentAnalytics(segment, timeSeriesData = null) {
     const analyticsSection = document.querySelector('.analytics-section');
     analyticsSection.style.display = 'flex';
-    
+
     // Update metrics panel with segment data
-    updateMetricsPanel(segment);
+    updateMetricsPanel(segment, timeSeriesData);
 }
 
 export function hideSegmentAnalytics() {
@@ -115,41 +147,53 @@ export function hideSegmentAnalytics() {
     analyticsSection.style.display = 'none';
 }
 
-function updateMetricsPanel(segment) {
+function updateMetricsPanel(segment, timeSeriesData = null) {
     const metricsList = document.querySelector('.metrics-list');
-    metricsList.innerHTML = `
-        <li class="metric-item" data-metric="rain" data-unit="mm">
-            <span class="metric-name">🌧️ Lluvia</span>
+
+    // Only show metrics that have data
+    const availableMetrics = getAvailableMetrics(segment);
+
+    metricsList.innerHTML = availableMetrics.map(metric => `
+        <li class="metric-item" data-metric="${metric.key}" data-unit="${metric.unit}">
+            <span class="metric-name">${metric.icon} ${metric.name}</span>
         </li>
-        <li class="metric-item" data-metric="oil_volume" data-unit="L">
-            <span class="metric-name">🛢️ Galones crudo</span>
-        </li>
-        <li class="metric-item" data-metric="criticality" data-unit="">
-            <span class="metric-name">⚠️ Criticidad promedio</span>
-        </li>
-    `;
-    
+    `).join('');
+
     // Add click listeners to metric items
-    addMetricClickListeners(segment);
+    addMetricClickListeners(segment, timeSeriesData);
 }
 
-function addMetricClickListeners(segment) {
+function getAvailableMetrics(segment) {
+    const rainfallMetrics = [
+        { key: 'rainfall_daily_mm', name: 'Lluvia Diaria', icon: '🌧️', unit: 'mm' },
+        { key: 'rainfall_7d_mm', name: 'Lluvia 7 días', icon: '🌧️', unit: 'mm' },
+        { key: 'rainfall_15d_mm', name: 'Lluvia 15 días', icon: '🌧️', unit: 'mm' },
+        { key: 'rainfall_30d_mm', name: 'Lluvia 30 días', icon: '🌧️', unit: 'mm' }
+    ];
+
+    // Filter rainfall metrics that have data
+    return rainfallMetrics.filter(metric => {
+        return segment.variables?.[metric.key] != null;
+    });
+}
+
+function addMetricClickListeners(segment, timeSeriesData = null) {
     const metricItems = document.querySelectorAll('.metric-item');
-    
+
     metricItems.forEach(item => {
         item.addEventListener('click', () => {
             // Remove active class from all items
             metricItems.forEach(i => i.classList.remove('metric-active'));
-            
+
             // Add active class to clicked item
             item.classList.add('metric-active');
-            
+
             // Get metric data
             const metric = item.dataset.metric;
             const unit = item.dataset.unit;
-            
-            // Draw time-series chart for this metric
-            drawMetricChart(segment, metric, unit);
+
+            // Draw time-series chart for this metric with real data
+            drawMetricChart(segment, metric, unit, timeSeriesData);
         });
     });
 }
