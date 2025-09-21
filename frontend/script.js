@@ -20,11 +20,12 @@ flatpickr("#fecha-picker", {
     dateFormat: "d/m/Y",
     defaultDate: "today",
     locale: "es",
+    maxDate: new Date().fp_incr(7), // Limit to 7 days from today
     onChange: function(selectedDates, dateStr, instance) {
         // Automatically determine mode based on selected date
         const selectedDate = selectedDates[0];
         const detectedMode = determineModeFromDate(selectedDate);
-        
+
         setMode(detectedMode);
         currentMode = detectedMode;
         loadPointData();
