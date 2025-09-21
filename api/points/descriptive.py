@@ -2,8 +2,18 @@ from fastapi import APIRouter, HTTPException
 from config import settings
 import math
 from datetime import datetime, timedelta
+from enum import Enum
 
 router = APIRouter(tags=["Descriptive"], prefix="/points")
+
+
+class CriticidadLevel(str, Enum):
+    ALTA = "ALTA"
+    BAJA = "BAJA"
+    MEDIA = "MEDIA"
+    NULA = "NULA"
+    REPARADO = "REPARADO"
+
 
 
 @router.get("/{point_id}/descriptive")
@@ -23,32 +33,17 @@ def get_point_descriptive(point_id: str, date: str):
                 # Try to get data for this specific date and point
                 row = _get_point_data(point_id, current_date)
 
-                # Format the data into descriptive statistics and clean raw data
-                descriptive_stats, raw_data = _format_descriptive_data(row)
+                variables = _context_variables_from_row(row)
 
-                # Map to frontend expected format
-                variables = {}
-                if 'lluvia_dia' in row and row['lluvia_dia'] is not None:
-                    rain_value = float(row['lluvia_dia']) if row['lluvia_dia'] != '' else None
-                    if rain_value is not None and (math.isnan(rain_value) or math.isinf(rain_value)):
-                        rain_value = None
-                    if rain_value is not None:
-                        variables['rain_mm'] = rain_value
-
-                if 'crudo' in row and row['crudo'] is not None:
-                    oil_value = float(row['crudo']) if row['crudo'] != '' else None
-                    if oil_value is not None and (math.isnan(oil_value) or math.isinf(oil_value)):
-                        oil_value = None
-                    if oil_value is not None:
-                        variables['oil_volume_lt'] = oil_value
+                criticidad_enum = _map_criticidad_to_enum(row.get("criticidad", None))
 
                 segment = {
                     "segment_id": point_id,
                     "date": current_date,
-                    "coordinates": [coordinates, coordinates] if coordinates else None,
+                    "coordinates": coordinates if coordinates else None,
                     "variables": variables,
                     "target": {
-                        "criticidad": row.get("criticidad", None)
+                        "criticidad": criticidad_enum
                     },
                 }
 
@@ -70,6 +65,49 @@ def get_point_descriptive(point_id: str, date: str):
         if isinstance(e, HTTPException):
             raise e
         raise HTTPException(status_code=500, detail=f"Error processing data: {str(e)}")
+
+def _map_criticidad_to_enum(criticidad_value: str) -> CriticidadLevel | None:
+    criticidad_mapping = {
+        "Alta": CriticidadLevel.ALTA,
+        "Baja": CriticidadLevel.BAJA,
+        "Media": CriticidadLevel.MEDIA,
+        "Nula": CriticidadLevel.NULA,
+        "Reparado": CriticidadLevel.REPARADO,
+    }
+    return criticidad_mapping.get(criticidad_value, None)
+
+
+def _context_variables_from_row(row):
+    """Extract context variables from a data row."""
+    field_mappings = {
+        'longitud': 'length_m',
+        'subbase': 'subbase_thickness_cm',
+        'piedra': 'stone_thickness_cm',
+        'lluvia_dia': 'rainfall_daily_mm',
+        'lluvia_7d': 'rainfall_7d_mm',
+        'lluvia_15d': 'rainfall_15d_mm',
+        'lluvia_30d': 'rainfall_30d_mm'
+    }
+
+    context_vars = {}
+    for field, output_key in field_mappings.items():
+        context_vars[output_key] = _safe_float_conversion(row.get(field))
+
+    return context_vars
+
+
+def _safe_float_conversion(value):
+    """Safely convert a value to float, handling None, empty strings, and invalid float values."""
+    if value is None or value == '':
+        return None
+
+    try:
+        float_value = float(value)
+        if math.isnan(float_value) or math.isinf(float_value):
+            return None
+        return float_value
+    except (ValueError, TypeError):
+        return None
 
 
 def _get_point_data(point_id: str, date: str):
