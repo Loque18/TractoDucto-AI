@@ -99,7 +99,7 @@ export async function loadPredictiveData(selectedDate) {
 
     // Convert date format from d/m/Y to yyyy-mm-dd
     const apiDate = convertDateToApiFormat(selectedDate);
-    const apiUrl = `${SEGMENT_API_ENDPOINT}/points/predictive?date=${apiDate}`;
+    const apiUrl = `${SEGMENT_API_ENDPOINT}/forecast/predictive/list?date=${apiDate}`;
 
     console.log(`🌐 Predictive API URL: ${apiUrl}`);
 
@@ -114,6 +114,28 @@ export async function loadPredictiveData(selectedDate) {
 
     // Transform overview response to frontend format
     return transformOverviewToPoints(overviewData, selectedDate);
+}
+
+// New function to load predictive data for a specific point
+export async function loadPointPredictiveData(pointId, selectedDate) {
+    console.log(`🔮 Loading predictive data for point ${pointId} on ${selectedDate}`);
+
+    // Convert date format from d/m/Y to yyyy-mm-dd
+    const apiDate = convertDateToApiFormat(selectedDate);
+    const apiUrl = `${SEGMENT_API_ENDPOINT}/forecast/predictive/point/${pointId}?date=${apiDate}`;
+
+    console.log(`🌐 Predictive Point API URL: ${apiUrl}`);
+
+    const response = await fetch(apiUrl);
+
+    if (!response.ok) {
+        throw new Error(`Predictive Point API request failed with status ${response.status}: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    console.log(`✅ Predictive Point API call successful! Received ${data.length} days of forecast data for point ${pointId}`);
+
+    return data;
 }
 
 

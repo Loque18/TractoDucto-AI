@@ -1,7 +1,7 @@
 // --- Main Application Script ---
 // Import all modules
 import { loadGoogleMaps, displayPoints } from './js/maps.js';
-import { loadDescriptiveData, loadPredictiveData, loadPointDescriptiveData } from './js/api.js';
+import { loadDescriptiveData, loadPredictiveData, loadPointDescriptiveData, loadPointPredictiveData } from './js/api.js';
 import { drawMetricChart } from './js/charts.js';
 import {
     determineModeFromDate,
@@ -66,9 +66,15 @@ async function onPointClick(point) {
         showPointInfo(point);
         showPointAnalytics(point);
 
-        // Load detailed data for this specific point
+        // Load detailed data for this specific point based on current mode
         const selectedDate = document.getElementById("fecha-picker").value;
-        const detailedPointData = await loadPointDescriptiveData(point.point_id, selectedDate);
+        let detailedPointData;
+
+        if (currentMode === 'descriptive') {
+            detailedPointData = await loadPointDescriptiveData(point.point_id, selectedDate);
+        } else {
+            detailedPointData = await loadPointPredictiveData(point.point_id, selectedDate);
+        }
 
         // Update UI with real point data (7-day time series)
         // Show the first day's data in the info panel
@@ -79,7 +85,7 @@ async function onPointClick(point) {
         // Draw chart with time series data
         drawMetricChart(currentDayData, 'rainfall_daily_mm', 'mm', detailedPointData);
 
-        console.log("Point data loaded:", detailedPointData);
+        console.log(`${currentMode} point data loaded:`, detailedPointData);
 
     } catch (error) {
         console.error("Error loading point details:", error);
