@@ -9,6 +9,7 @@ from config import settings
 from points.predictive_dto import ForecastPointRequest
 from datetime import datetime, timedelta
 
+
 class CriticidadLevel(str, Enum):
     ALTA = "ALTA"
     BAJA = "BAJA"
@@ -18,16 +19,15 @@ class CriticidadLevel(str, Enum):
 
 
 class PredictiveService:
-    def __init__(self, model):  
+    def __init__(self, model):
         self.model = model
 
     def list_points_forecast(self, date: str) -> list:
-    
         df = settings.dataset
         date_data = df[df["fecha"] == date]
         if date_data.empty:
             raise ValueError(f"date_not_found")
-        
+
         points_overview = {}
         unique_points = date_data["abscisa"].unique()
 
@@ -45,9 +45,10 @@ class PredictiveService:
         return points_overview
 
     def retrieve_point_by_id(self, dto: ForecastPointRequest):
-
         start_date = datetime.strptime(dto.date, "%Y-%m-%d")
-        date_range = [(start_date + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
+        date_range = [
+            (start_date + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)
+        ]
 
         coordinates = _get_coordinates(dto.point_id)
         segments = []
@@ -68,7 +69,7 @@ class PredictiveService:
                     "variables": variables,
                     "target": {"criticidad": critical_enum},
                 }
-            else: 
+            else:
                 segment = {
                     "point_id": dto.point_id,
                     "date": current_date,
@@ -80,6 +81,7 @@ class PredictiveService:
             segments.append(segment)
 
         return segments
+
 
 def _map_criticidad_to_enum(criticidad_value: str) -> CriticidadLevel | None:
     criticidad_mapping = {
