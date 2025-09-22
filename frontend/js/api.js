@@ -135,7 +135,17 @@ export async function loadPointPredictiveData(pointId, selectedDate) {
     const data = await response.json();
     console.log(`✅ Predictive Point API call successful! Received ${data.length} days of forecast data for point ${pointId}`);
 
-    return data;
+    // Filter out entries with null variables or null target
+    const filteredData = data.filter(entry =>
+        entry.variables !== null &&
+        entry.target !== null &&
+        entry.variables &&
+        entry.target
+    );
+
+    console.log(`📊 Filtered to ${filteredData.length} days with actual forecast data (removed ${data.length - filteredData.length} empty entries)`);
+
+    return filteredData;
 }
 
 

@@ -76,16 +76,25 @@ async function onPointClick(point) {
             detailedPointData = await loadPointPredictiveData(point.point_id, selectedDate);
         }
 
-        // Update UI with real point data (7-day time series)
-        // Show the first day's data in the info panel
-        const currentDayData = detailedPointData[0] || point;
-        showPointInfo(currentDayData);
-        showPointAnalytics(currentDayData, detailedPointData); // Pass full time series
+        // Check if we have any meaningful data
+        if (detailedPointData && detailedPointData.length > 0) {
+            // Update UI with real point data (filtered time series)
+            // Show the first day's data in the info panel
+            const currentDayData = detailedPointData[0];
+            showPointInfo(currentDayData);
+            showPointAnalytics(currentDayData, detailedPointData); // Pass filtered time series
 
-        // Draw chart with time series data
-        drawMetricChart(currentDayData, 'rainfall_daily_mm', 'mm', detailedPointData);
+            // Draw chart with time series data
+            drawMetricChart(currentDayData, 'rainfall_daily_mm', 'mm', detailedPointData);
 
-        console.log(`${currentMode} point data loaded:`, detailedPointData);
+            console.log(`${currentMode} point data loaded:`, detailedPointData);
+        } else {
+            // Fallback to basic point data if no detailed data available
+            console.warn(`No detailed ${currentMode} data available for point ${point.point_id}`);
+            showPointInfo(point);
+            showPointAnalytics(point);
+            drawMetricChart(point, 'rainfall_daily_mm', 'mm');
+        }
 
     } catch (error) {
         console.error("Error loading point details:", error);
