@@ -10,7 +10,7 @@ source .venv/bin/activate
 
 # Run batch process
 python3 batch_process/main.py \
-  --input api/db/dataset_final.csv \
+  --input api/db/dataset_latest.csv \
   --output api/db/dataset_latest.csv \
   --days=7
 
