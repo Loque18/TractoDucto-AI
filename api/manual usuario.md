@@ -21,15 +21,15 @@ Para utilizar la aplicación Tractoducto, sigue estos pasos:
 
 Se puede ingresar a la aplicacion a través de la URL: `https://tractoducto-ia.up.railway.app`. Allí se encontrará la siguiente interfaz de usuario.
 
-<img src="imgs/app.png" style="width:800px;"/>
+<img src="imgs/app.png" style="width:100%;"/>
 
 ---
 
 ### Paneles del aplicativo
 
-#### 1. Seleccionar modo de análisis ⚙️
+#### 1. Modo de análisis ⚙️
 
-En la parte superior de la pantalla (área **1** en la imagen):
+En la parte superior de la pantalla (área **1** en la imagen) se muestra el modo de análisis:
 
 - **Descriptivo:** Muestra la información histórica de criticidad ya registrada.
 - **Predictivo:** Calcula la criticidad esperada usando pronósticos de lluvia y modelos de IA.
@@ -52,9 +52,9 @@ En el mapa (área **2** en la imagen):
 
 En el calendario (área **3** en la imagen):
 
-- Escoge la fecha que deseas analizar.
-- En modo **Descriptivo**, se muestra la criticidad histórica de ese día.
-- En modo **Predictivo**, se estima la criticidad futura con base en el modelo de pronóstico.
+- Escoge la fecha que deseas analizar
+- Si la fecha es pasada, se muestra la criticidad histórica de ese día.
+- Si la fecha es futura, se estima la criticidad futura con base en el modelo de pronóstico.
 
 ---
 
@@ -68,6 +68,10 @@ En el panel de información (área **4** en la imagen):
 - En modo **Predictivo**, la criticidad corresponde al cálculo estimado para la fecha elegida.
 
 ---
+
+#### 5. Grafica de lluvias en un rango de fechas 🌧
+
+En este panel se muestra una gráfica con el histórico de lluvias en un rango de fechas seleccionadas por el usuario.
 
 ## 🔄 Flujo de uso recomendado
 

@@ -8,7 +8,7 @@ class Model:
 def get_model():
     return Model()
 
-def get_xgb_model():
+# def get_xgb_model():
     # Placeholder for actual XGBoost model loading logic
-    clf = joblib.load("C:/Users/madri/Documents/maia/tractoducto/api/models/xgb_model.pkl")
-    return clf
+    # clf = joblib.load("C:/Users/madri/Documents/maia/tractoducto/api/models/xgb_model.pkl")
+    # return clf

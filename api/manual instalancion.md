@@ -2,74 +2,60 @@
 
 ## 1. Resumen 📘
 
-Tus datos es un proyecto que permite predecir la criticidad de un punto de la carretera en base a datos históricos
+Tractoducto es un proyecto que permite predecir la criticidad de un punto de una carretera de transporte de petroleos en base a datos históricos de eventos y condiciones climáticas. Utiliza modelos de machine learning para proporcionar predicciones precisas y ayudar en la toma de decisiones.
 
-## 3. Funcionalidades ✨
+## 2. Funcionalidades ✨
 
-- **Listado descriptivo**: Lista los puntos descriptivos.
-- **Creación de eventos**: Los usuarios pueden crear y gestionar eventos, incluyendo la carga de imágenes y la configuración de detalles del evento.
-- **Exploración de eventos**: Los usuarios pueden explorar eventos creados por otros, con opciones de filtrado y búsqueda.
+- **Listado descriptivo**: Lista los puntos y sus diferentes variables en modo historico, que permite ver la evolución de la criticidad a lo largo del tiempo.
 
-## 4. Tech Stack 🛠️
+- **Predicción de criticidad**: Permite predecir la criticidad de un punto específico en función de las condiciones climáticas actuales y los datos históricos.
 
-**Backend:** Python, FastAPI
-**Base de datos:** -
-**Modelos** XGBoost, Prophet
+- **Visualización de datos**: Ofrece gráficos y visualizaciones para entender mejor los datos y las predicciones.
 
-## 5. Resumen de la estructura del proyecto 📂
+## 3. Tech Stack 🛠️
 
-La aplicación está construida con FastAPI y Python.
+**Backend:** Javascript Vanilla
+
+## 4. Resumen de la estructura del proyecto 📂
+
+La aplicación está construida con Vanilla JS.
 
 a continuación una pequeña descripción de la estructura del proyecto:
 
+```md
+tractoducto/frontend/
+├── js # carpeta con los archivos
+│ ├── api.js # manejo de llamadas a la API
+│ ├── charts.js # manejo de gráficos
+│ ├── maps.js # manejo de mapas
+│ └── ui.js # paneles del aplicativo
+└── index.html # punto de entrada de la aplicación
 ```
-tractoducto/api/
-├── db/                  # datos finales
-├── points/              # carpeta con los endpoints relacionados a los puntos
-├── di/                  # inyección de dependencias
-├── models/              # archivos pkl de los modelos
-├── main.py              # Punto de entrada de la aplicación
-└── config.py            # Configuración y utilidades de la aplicación
 
-```
-
-## 6. Setup e instalación ⚙️
+## 5. Setup e instalación ⚙️
 
 ```bash
-# 1. crear un entorno virtual
-python -m venv venv
-
-# 2. activar el entorno virtual
-
-# En Windows
-venv/scripts/activate.ps1
-# En Linux o MacOS
-source venv/bin/activate
-
-# Clonar repositorio
+# 1. clonar repositorio
 git clone
-cd tractoducto/api
+cd tractoducto/frontend
 
 # Instalar dependencias
-pip install -r requirements.txt
+npm install
 
-# Comenzar la app
-uvicorn main:app --reload --port 8000
+# 2. copiar el .env
+cp .env.example .env
+
+# 3. configurar el .env y poner los valores
+
+# 4. comenzar la app
+npm run dev
 ```
 
-<!-- ### 7 .env 🔐
+### 6 .env 🔐
 
-Create a `.env` file in the root directory of the project, using .env.example as a template.
+Crea un archivo `.env` en el directorio raíz del proyecto, utilizando .env.example como plantilla.
 
-| Variable Name    | Description                                           |
-| ---------------- | ----------------------------------------------------- |
-| `DB_NAME`        | Nombre de la base de datos PostgreSQL                 |
-| `DB_USER`        | Usuario de la base de datos PostgreSQL                |
-| `DB_PASSWORD`    | Contraseña del usuario de la base de datos PostgreSQL |
-| `DB_HOST`        | Host de la base de datos PostgreSQL                   |
-| `DB_PORT`        | Puerto de la base de datos Postgre                    |
-| `JWT_SECRET_KEY` | Clave secreta para la firma de tokens JWT             | -->
-
-## 8. Ramas Git 🌿
-
-1. main -> producción
+| Variable Name               | Description                                      |
+| --------------------------- | ------------------------------------------------ |
+| `VITE_GOOGLE_MAPS_API_KEY`  | Clave de API de Google Maps                      |
+| `VITE_SEGMENT_API_ENDPOINT` | URL del backend (ejemplo: http://localhost:8000) |
