@@ -13,7 +13,7 @@ def to_str_func(Z):
     return Z.astype(str)
 
 
-xgb_model = joblib.load("models/xgb_model.pkl")
+xgb_model = joblib.load("models/xgb_model:latest.pkl")
 
 # Criticality mapping from model predictions to labels
 CRITICITY_MAP = {0: "Nula", 1: "Baja", 2: "Media", 3: "Alta", 4: "Reparado"}
